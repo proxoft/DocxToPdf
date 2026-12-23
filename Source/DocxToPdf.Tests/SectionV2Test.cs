@@ -319,4 +319,23 @@ public class SectionV2Test
                 .TextShouldEnd("Aliquam");
         });
     }
+
+    [Fact]
+    public void ColumnWithLongParagraph()
+    {
+        _executor.Convert(nameof(ColumnWithLongParagraph), pages => {
+            pages.CountShouldBe(1);
+
+            SectionLayout section = pages[0]
+                .ShouldContainSectionWithId(1);
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph()
+                .TextShouldStart("Column1");
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph()
+                .TextShouldStart("Veee");
+        });
+    }
 }

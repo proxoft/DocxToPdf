@@ -33,7 +33,6 @@ internal static class ColumnLayoutBuilder
             services
             );
 
-        
         ColumnLayout columnLayout = layouts.ComposeColumnLayout(section, availableArea.Width);
         return (columnLayout, processingInfo);
     }

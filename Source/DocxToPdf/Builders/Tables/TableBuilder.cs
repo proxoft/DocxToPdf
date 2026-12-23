@@ -83,10 +83,7 @@ internal static class TableBuilder
 
     private static CellBorderPattern GetBorder(this Word.TableBorders? borders)
     {
-        if (borders is null)
-        {
-            return CellBorderPattern.Default;
-        }
+        if (borders is null) return CellBorderPattern.Default;
 
         BorderStyle top = borders.TopBorder.ToBorderStyle();
         BorderStyle right = borders.RightBorder.ToBorderStyle();
@@ -102,20 +99,21 @@ internal static class TableBuilder
     private static Alignment GetAlignment(this Word.Table table)
     {
         Word.TableProperties tableProps = table.ChildElements.OfType<Word.TableProperties>().Single();
-        OpenXml.EnumValue<Word.TableRowAlignmentValues>? ra = tableProps.ChildElements
-            .OfType<Word.TableJustification>()
-            .SingleOrDefault()
-            ?.Val;
+        string alignmentText = tableProps
+            .GetFirstChild<Word.TableJustification>()
+            ?.Val?.InnerText
+            ?? "";
 
-        Alignment alignment = ra.GetAlignment();
+        Alignment alignment = alignmentText switch
+        {
+            "left" or "start" => Alignment.Left,
+            "center" => Alignment.Center,
+            "right" or "end" => Alignment.Right,
+            "both" => Alignment.Center, // Alignment.Distribute or Fill
+            //"distribute" => // Alignment.Distribute or Fill
+            _ => Alignment.Left
+        };
+            
         return alignment;
-    }
-
-    private static Alignment GetAlignment(this OpenXml.EnumValue<Word.TableRowAlignmentValues>? rowAlignmentValue)
-    {
-        if (rowAlignmentValue is null) return Alignment.Left;
-        if (rowAlignmentValue.Value == Word.TableRowAlignmentValues.Right) return Alignment.Right;
-        if (rowAlignmentValue.Value == Word.TableRowAlignmentValues.Center) return Alignment.Center;
-        return Alignment.Left;
     }
 }
