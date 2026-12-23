@@ -11,7 +11,7 @@ public abstract class TestBase
 
     protected TestBase(string samplesSubFolder)
     {
-        _samplesFolder = $"../../../../../Repository/Source/Samples/{samplesSubFolder}";
+        _samplesFolder = $"../../../../../_repo/Source/Samples/{samplesSubFolder}";
         _outputFolder = $"../../../../TestOutputs/{samplesSubFolder}";
     }
 

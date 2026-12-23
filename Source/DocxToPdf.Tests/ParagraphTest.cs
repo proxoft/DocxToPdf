@@ -12,7 +12,6 @@ public class ParagraphTest : TestBase
         this.Generate(nameof(Paragraph));
     }
 
-
     [Fact]
     public void ParagraphAlignments()
     {

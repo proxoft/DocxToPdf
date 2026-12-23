@@ -11,7 +11,7 @@ namespace Proxoft.DocxToPdf.Tests.Tools;
 
 internal static class DocumentModelReader
 {
-    private const string _samples = "../../../../../Repository/Source/Samples/";
+    private const string _samples = "../../../../../_repo/Source/Samples/";
     private const string _outputFolder = $"../../../../TestOutputs/";
 
     public static PageLayout[] ReadAndLayoutDocument(this string docxSubpath)
