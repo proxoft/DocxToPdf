@@ -6,7 +6,7 @@ namespace Proxoft.DocxToPdf.Tests;
 
 public class DocumentParsingTest
 {
-    private const string _samples = "../../../../../Repository/Source/Samples/";
+    private const string _samples = "../../../../../_repo/Source/Samples/";
 
     [Fact]
     public void ParseSimpleParagraph()

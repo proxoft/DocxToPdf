@@ -32,7 +32,8 @@ internal class Table(IEnumerable<Cell> cells, Grid grid, TableBorderStyle tableB
             => _grid.CreateNextPageContextForCell(currentPagePosition, ((Cell)childElement).GridPosition);
 
         Rectangle availableRegion = pageContext.Region;
-        foreach (Cell cell in this.PreparationOrderedCells)
+        Cell[] cellsToProcess = [.. this.PreparationOrderedCells];
+        foreach (Cell cell in cellsToProcess)
         {
             PageContext cellPageContext = _grid.CreateStartPageContextForCell(cell.GridPosition);
             cell.Prepare(cellPageContext, onNextPageContext);
