@@ -45,6 +45,7 @@ internal sealed class ModelIdFactory
     
     private readonly ModelIdContainer _paragraph = new("par");
     private readonly ModelIdContainer _word = new("wrd");
+    private readonly ModelIdContainer _char = new("chr");
     private readonly ModelIdContainer _drawing = new("drw");
 
     private readonly ModelIdContainer _table = new("tbl");
@@ -71,6 +72,9 @@ internal sealed class ModelIdFactory
 
     public ModelId NextWordId() =>
         _word.Next();
+
+    public ModelId NexCharId() =>
+        _char.Next();
 
     public ModelId NextDrawingId() =>
         _drawing.Next();
