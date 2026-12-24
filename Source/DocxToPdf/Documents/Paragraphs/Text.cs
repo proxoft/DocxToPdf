@@ -2,7 +2,7 @@
 
 namespace Proxoft.DocxToPdf.Documents.Paragraphs;
 
-internal record Text(
+internal sealed record Text(
     ModelId Id,
     string Content,
     TextStyle TextStyle

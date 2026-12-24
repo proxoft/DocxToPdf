@@ -6,7 +6,7 @@ using Proxoft.DocxToPdf.Documents.Shared;
 
 namespace Proxoft.DocxToPdf.Layouts;
 
-internal record Layout(
+internal abstract record Layout(
     ModelId ModelId,
     Rectangle BoundingBox,
     Borders Borders,

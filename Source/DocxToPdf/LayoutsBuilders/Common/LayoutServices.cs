@@ -21,6 +21,7 @@ internal class LayoutServices
         (Size boundingBox, float baseLineOffset) = element switch
         {
             Text t => XUnitCalculator.CalculateBoundingBox(t.Content, element.TextStyle),
+            FormattingMarks t => XUnitCalculator.CalculateBoundingBox(t.Content, t.TextStyle),
             Space => XUnitCalculator.CalculateBoundingBox(" ", element.TextStyle),
             Tab => XUnitCalculator.CalculateBoundingBox('\t'.ToString(), element.TextStyle),
             PageNumberField => XUnitCalculator.CalculateBoundingBox(fieldVariables.CurrentPage.ToString(), element.TextStyle),

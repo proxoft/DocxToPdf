@@ -57,7 +57,7 @@ internal static class ParagraphBuilder
             // Word.CarriageReturn _ => [new NewLineElement(textStyle)],
             // Word.Break => [new PageBreak(services.IdFactory.NextWordId(), textStyle.ResizeFont(-2))],
             Word.Break b => [..b.ToBreak(textStyle.ResizeFont(-2), services.IdFactory)],
-            _ => [new Text(services.IdFactory.NextWordId(), "!ignored!", textStyle)]
+            _ => [new FormattingMarks(services.IdFactory.NextWordId(), "!ignored!", textStyle)]
         };
 
     private static FixedDrawing[] CreateFixedDrawings(this IEnumerable<Word.Run> runs, BuilderServices services) =>

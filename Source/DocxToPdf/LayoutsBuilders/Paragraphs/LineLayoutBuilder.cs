@@ -494,9 +494,9 @@ file static class TextStyleExtensions
        LayoutServices services) =>
        lineDecoration switch
        {
-           LineDecoration.Last => new Text(ModelId.None, "¶", textStyle).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.PageBreak => new Text(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.ColumnBreak => new Text(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
+           LineDecoration.Last => new FormattingMarks(ModelId.None, "¶", textStyle).CreateElementLayout(FieldVariables.None, services),
+           LineDecoration.PageBreak => new FormattingMarks(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
+           LineDecoration.ColumnBreak => new FormattingMarks(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
            _ => new EmptyLayout(ModelId.None, Rectangle.Empty, textStyle),
        };
 

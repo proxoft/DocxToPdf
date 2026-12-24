@@ -15,6 +15,7 @@ internal static class ElementRenderer
         string text = layout switch
         {
             TextLayout t => t.Text.Content,
+            FormattingMarksLayout f => f.Text.Content,
             SpaceLayout => renderOptions.RenderWhitespaceCharacters ? "·" : " ",
             FieldLayout f => f.Content,
             _ => ""
