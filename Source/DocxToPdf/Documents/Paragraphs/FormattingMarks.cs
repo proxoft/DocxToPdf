@@ -6,4 +6,7 @@ internal record FormattingMarks(
     ModelId Id,
     string Content,
     TextStyle TextStyle
-) : Model(Id);
+) : Model(Id)
+{
+    public static readonly FormattingMarks None = new(ModelId.None, "", TextStyle.Default);
+}

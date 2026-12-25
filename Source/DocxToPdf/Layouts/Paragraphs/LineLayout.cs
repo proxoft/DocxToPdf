@@ -18,7 +18,7 @@ internal record LineLayout(
     LineDecoration Decoration,
     Rectangle BoundingBox,
     Borders Borders,
-    ElementLayout DecorationText
+    FormattingMarksLayout DecorationText
 ) : Layout(ModelId.None, BoundingBox, Borders, LayoutPartition.StartEnd), IComposedLayout
 {
     public IEnumerable<Layout> InnerLayouts => this.Words;

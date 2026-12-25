@@ -77,7 +77,6 @@ file static class Helpers
         element switch
         {
             TextLayout t => t.Text.Content,
-            FormattingMarksLayout f => f.Text.Content,
             SpaceLayout => " ",
             FieldLayout p => p.Content,
             _ => "",

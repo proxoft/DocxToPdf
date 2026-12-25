@@ -471,7 +471,7 @@ file static class ElementLayoutOperators
             ..elements.Select(e => e.UpdateBoudingBox(height, lineBaselineOffset))
         ];
 
-        ElementLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services)
+        FormattingMarksLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services)
             .Offset(new Position(boundingBox.Right, 0));
 
         return new LineLayout(justifiedElements, lineDecoration, boundingBox.MoveYBy(yPosition), Borders.None, specialChar);
@@ -489,12 +489,12 @@ file static class ElementLayoutOperators
 
 file static class TextStyleExtensions
 {
-    public static ElementLayout CreateLineDecoration(
+    public static FormattingMarksLayout CreateLineDecoration(
        this TextStyle textStyle,
        LineDecoration lineDecoration,
        LayoutServices services)
     {
-        if (lineDecoration == LineDecoration.None) return new EmptyLayout(ModelId.None, Rectangle.Empty, textStyle);
+        if (lineDecoration == LineDecoration.None) return FormattingMarksLayout.None;
 
         FormattingMarks fm = lineDecoration switch
         {
@@ -511,7 +511,7 @@ file static class TextStyleExtensions
     {
         float defaultLineHeight = services.CalculateLineHeight(textStyle);
         Rectangle bb = new(new Position(0, YPosition), new Size(0, defaultLineHeight));
-        ElementLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services);
+        FormattingMarksLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services);
         return new LineLayout([], lineDecoration, bb, Borders.None, specialChar);
     }
 }
