@@ -73,7 +73,7 @@ internal sealed class ModelIdFactory
     public ModelId NextWordId() =>
         _word.Next();
 
-    public ModelId NexCharId() =>
+    public ModelId NextCharId() =>
         _char.Next();
 
     public ModelId NextDrawingId() =>

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 using DocumentFormat.OpenXml.Office2016.Drawing.Command;
@@ -470,7 +471,7 @@ file static class ElementLayoutOperators
             ..elements.Select(e => e.UpdateBoudingBox(height, lineBaselineOffset))
         ];
 
-        ElementLayout specialChar = textStyle.CreateLineCharacter(lineDecoration, services)
+        ElementLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services)
             .Offset(new Position(boundingBox.Right, 0));
 
         return new LineLayout(justifiedElements, lineDecoration, boundingBox.MoveYBy(yPosition), Borders.None, specialChar);
@@ -488,23 +489,29 @@ file static class ElementLayoutOperators
 
 file static class TextStyleExtensions
 {
-    public static ElementLayout CreateLineCharacter(
+    public static ElementLayout CreateLineDecoration(
        this TextStyle textStyle,
        LineDecoration lineDecoration,
-       LayoutServices services) =>
-       lineDecoration switch
-       {
-           LineDecoration.Last => new FormattingMarks(ModelId.None, "¶", textStyle).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.PageBreak => new FormattingMarks(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.ColumnBreak => new FormattingMarks(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
-           _ => new EmptyLayout(ModelId.None, Rectangle.Empty, textStyle),
-       };
+       LayoutServices services)
+    {
+        if (lineDecoration == LineDecoration.None) return new EmptyLayout(ModelId.None, Rectangle.Empty, textStyle);
+
+        FormattingMarks fm = lineDecoration switch
+        {
+            LineDecoration.Last => new FormattingMarks(ModelId.None, "¶", textStyle), // .CreateElementLayout(FieldVariables.None, services),
+            LineDecoration.PageBreak => new FormattingMarks(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)), // .CreateElementLayout(FieldVariables.None, services),
+            LineDecoration.ColumnBreak => new FormattingMarks(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)), // .CreateElementLayout(FieldVariables.None, services),
+            _ => new FormattingMarks(ModelId.None, $"····{lineDecoration}····", textStyle)
+        };
+
+        return fm.CreateFormattingMarksLayout(services);
+    }
 
     public static LineLayout CreateEmptyLine(this TextStyle textStyle, float YPosition, LineDecoration lineDecoration, LayoutServices services)
     {
         float defaultLineHeight = services.CalculateLineHeight(textStyle);
         Rectangle bb = new(new Position(0, YPosition), new Size(0, defaultLineHeight));
-        ElementLayout specialChar = textStyle.CreateLineCharacter(lineDecoration, services);
+        ElementLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services);
         return new LineLayout([], lineDecoration, bb, Borders.None, specialChar);
     }
 }

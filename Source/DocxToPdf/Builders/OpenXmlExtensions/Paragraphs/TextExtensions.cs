@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Proxoft.DocxToPdf.Documents;
 using Proxoft.DocxToPdf.Documents.Paragraphs;
 using Proxoft.DocxToPdf.Documents.Styles;
 using Proxoft.DocxToPdf.Documents.Styles.Texts;
@@ -18,12 +19,18 @@ internal static class TextExtensions
                 Element e = s switch
                 {
                     " " => new Space(services.IdFactory.NextWordId(), paragraphTextStyle),
-                    _ => new Text(services.IdFactory.NextWordId(), s, paragraphTextStyle)
+                    _  => s.CreateTextModel(paragraphTextStyle, services.IdFactory)
                 };
 
                 return e;
             })
         ];
+
+    private static Text CreateTextModel(this string text, TextStyle textStyle, ModelIdFactory idFactory)
+    {
+        Character[] content = [..text.Select(c => new Character(idFactory.NextCharId(), c, textStyle))];
+        return new Text(idFactory.NextWordId(), text, content, textStyle);
+    }
 
     private static IEnumerable<string> SplitToWordsAndWhitechars(this string text)
     {

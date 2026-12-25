@@ -8,6 +8,8 @@ namespace Proxoft.DocxToPdf.Layouts.Paragraphs;
 
 internal record TextLayout(
     ModelId Id,
+    ModelId FromCharacter,
+    ModelId ToCharacter,
     Size Size,
     float BaselineOffset,
     Rectangle BoundingBox,

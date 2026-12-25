@@ -12,15 +12,18 @@ namespace Proxoft.DocxToPdf.LayoutsBuilders.Paragraphs;
 
 internal static class ElementLayoutBuilder
 {
-    public static ElementLayout CreateElementLayout(this Element element, FieldVariables fieldVariables, LayoutServices services)
+    public static ElementLayout CreateElementLayout(
+        this Element element,
+        FieldVariables fieldVariables,
+        LayoutServices services)
     {
         (Size size, float baseLineOffset) = services.CalculateBoundingSizeAndBaseline(element, fieldVariables);
 
         Rectangle boundingBox = new(Position.Zero, size);
         ElementLayout layout = element switch
         {
-            Text t => new TextLayout(element.Id, size, baseLineOffset, boundingBox, baseLineOffset, t, Borders.None, LayoutPartition.StartEnd),
-            FormattingMarks t => new FormattingMarksLayout(element.Id, size, baseLineOffset, boundingBox, baseLineOffset, t, Borders.None, LayoutPartition.StartEnd),
+            Text t => new TextLayout(element.Id, t.Characters[0].Id, t.Characters[^1].Id, size, baseLineOffset, boundingBox, baseLineOffset, t, Borders.None, LayoutPartition.StartEnd),
+            FormattingMarks t => t.CreateFormattingMarksLayout(services),
             InlineDrawing i => new ImageLayout(element.Id, i.Image, size, baseLineOffset, boundingBox, baseLineOffset, element.TextStyle, Borders.None),
             Space => new SpaceLayout(element.Id, size, baseLineOffset, boundingBox, baseLineOffset, Borders.None, element.TextStyle),
             PageNumberField => new PageNumberLayout(element.Id, fieldVariables.CurrentPage.ToString(), size, baseLineOffset, boundingBox, baseLineOffset, Borders.None, element.TextStyle, LayoutPartition.StartEnd),
@@ -30,6 +33,16 @@ internal static class ElementLayoutBuilder
         };
 
         return layout;
+    }
+
+    public static FormattingMarksLayout CreateFormattingMarksLayout(this FormattingMarks formattingMarks, LayoutServices services)
+    {
+        (Size size, float baseLineOffset) = services.CalculateBoundingSizeAndBaseline(formattingMarks, FieldVariables.None);
+        Rectangle boundingBox = new(Position.Zero, size);
+
+        return new FormattingMarksLayout(formattingMarks.Id,
+            size, baseLineOffset, boundingBox, baseLineOffset, formattingMarks, Borders.None, LayoutPartition.StartEnd);
+
     }
 
     public static ElementLayout UpdateBoudingBox(this ElementLayout layout, float lineHeight, float lineBaseLineOffset)
