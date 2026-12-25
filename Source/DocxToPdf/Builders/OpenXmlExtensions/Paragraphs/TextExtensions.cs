@@ -26,7 +26,7 @@ internal static class TextExtensions
             })
         ];
 
-    private static Text CreateTextModel(this string text, TextStyle textStyle, ModelIdFactory idFactory)
+    public static Text CreateTextModel(this string text, TextStyle textStyle, ModelIdFactory idFactory)
     {
         Character[] content = [..text.Select(c => new Character(idFactory.NextCharId(), c, textStyle))];
         return new Text(idFactory.NextWordId(), text, content, textStyle);

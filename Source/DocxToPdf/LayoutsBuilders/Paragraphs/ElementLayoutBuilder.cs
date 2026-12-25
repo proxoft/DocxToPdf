@@ -23,7 +23,6 @@ internal static class ElementLayoutBuilder
         ElementLayout layout = element switch
         {
             Text t => new TextLayout(element.Id, t.Characters[0].Id, t.Characters[^1].Id, size, baseLineOffset, boundingBox, baseLineOffset, t, Borders.None, LayoutPartition.StartEnd),
-            FormattingMarks t => t.CreateFormattingMarksLayout(services),
             InlineDrawing i => new ImageLayout(element.Id, i.Image, size, baseLineOffset, boundingBox, baseLineOffset, element.TextStyle, Borders.None),
             Space => new SpaceLayout(element.Id, size, baseLineOffset, boundingBox, baseLineOffset, Borders.None, element.TextStyle),
             PageNumberField => new PageNumberLayout(element.Id, fieldVariables.CurrentPage.ToString(), size, baseLineOffset, boundingBox, baseLineOffset, Borders.None, element.TextStyle, LayoutPartition.StartEnd),
@@ -37,11 +36,18 @@ internal static class ElementLayoutBuilder
 
     public static FormattingMarksLayout CreateFormattingMarksLayout(this FormattingMarks formattingMarks, LayoutServices services)
     {
-        (Size size, float baseLineOffset) = services.CalculateBoundingSizeAndBaseline(formattingMarks, FieldVariables.None);
+        (Size size, float baseLineOffset) = services.CalculateBoundingSizeAndBaseline(formattingMarks);
         Rectangle boundingBox = new(Position.Zero, size);
 
-        return new FormattingMarksLayout(formattingMarks.Id,
-            size, baseLineOffset, boundingBox, baseLineOffset, formattingMarks, Borders.None, LayoutPartition.StartEnd);
+        return new FormattingMarksLayout(
+            formattingMarks.Id,
+            size,
+            baseLineOffset,
+            boundingBox,
+            baseLineOffset,
+            formattingMarks,
+            Borders.None,
+            LayoutPartition.StartEnd);
 
     }
 

@@ -6,4 +6,4 @@ internal record FormattingMarks(
     ModelId Id,
     string Content,
     TextStyle TextStyle
-) : Element(Id, TextStyle);
+) : Model(Id);
