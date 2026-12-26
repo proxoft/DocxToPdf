@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Xml.Linq;
-using DocumentFormat.OpenXml.Office2016.Drawing.Command;
 using Proxoft.DocxToPdf.Documents;
 using Proxoft.DocxToPdf.Documents.Common;
 using Proxoft.DocxToPdf.Documents.Paragraphs;
@@ -74,6 +72,68 @@ internal static class LineLayoutBuilder
         return (lines, processingInfo);
     }
 
+    public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
+        this IEnumerable<Element> elements,
+        (ModelId elementId, ModelId characterId) lastProcessed,
+        ParagraphLayoutingArea area,
+        FieldVariables fieldVariables,
+        ParagraphStyle style,
+        LayoutServices services)
+    {
+        Element[] unprocessed = [.. elements.PrepareUnprocessed(lastProcessed)];
+        if (unprocessed.Length == 0)
+        {
+            LineLayout ll = style.TextStyle.CreateEmptyLine(0, LineDecoration.Last, services);
+            if (ll.BoundingBox.Height > area.AvailableSize.Height)
+            {
+                return ([], ProcessingInfo.IgnoreAndRequestDrawingArea);
+            }
+            return ([ll], ProcessingInfo.Done);
+        }
+
+        LineLayout[] lines = [];
+
+        ParagraphLayoutingArea paragraphLayoutingArea = area;
+        bool keepProcessing = unprocessed.Length > 0;
+
+        while (keepProcessing)
+        {
+            LineLayout ll = unprocessed.CreateLine(
+                paragraphLayoutingArea,
+                style.LineAlignment,
+                fieldVariables,
+                style.TextStyle,
+                services
+            );
+
+            if (paragraphLayoutingArea.AvailableSize.Height < ll.BoundingBox.Height)
+            {
+                break;
+            }
+
+            paragraphLayoutingArea = paragraphLayoutingArea.ProceedBy(ll.BoundingBox.Height);
+            lines = [.. lines, ll];
+
+            unprocessed = [.. unprocessed
+                .PrepareUnprocessed(ll.GetLastProcessedElement())
+            ];
+
+            float lineSpaceAfterLine = style.ParagraphSpacing.LineSpacing.CalculateSpaceAfterLine(ll.BoundingBox.Height);
+            paragraphLayoutingArea = paragraphLayoutingArea.ProceedBy(lineSpaceAfterLine);
+
+            keepProcessing = paragraphLayoutingArea.AvailableSize.Height > 0
+                && unprocessed.Length > 0
+                && ll.Decoration == LineDecoration.None;
+        }
+
+        ProcessingInfo processingInfo = lines.Length == 0 ? ProcessingInfo.IgnoreAndRequestDrawingArea
+            : lines.Last().Decoration == LineDecoration.PageBreak ? ProcessingInfo.NewPageRequired
+            : unprocessed.Length > 0 ? ProcessingInfo.RequestDrawingArea
+            : ProcessingInfo.Done;
+
+        return (lines, processingInfo);
+    }
+
     public static (LineLayout[] lines, UpdateInfo updateInfo) UpdateLineLayouts(
         this LineLayout[] lines,
         Paragraph paragraph,
@@ -131,33 +191,30 @@ internal static class LineLayoutBuilder
         LayoutServices services)
     {
         int elementIndex = 0;
-        ElementLayout element = elements[elementIndex].CreateElementLayout(fieldVariables, services);
 
-        float expectedLineHeight = element.Size.Height;
+        float expectedLineHeight = elements[elementIndex].CalculateHeight(fieldVariables, services);
         LineSegment[] lineSegments = area.CreateLineSegments(expectedLineHeight);
-
-        while (true)
+        do
         {
+            ElementLayout element = elements[elementIndex].CreateElementLayout(fieldVariables, area.AvailableSize.Width, services);
             (lineSegments, bool success) = lineSegments.TryAdd(element);
-
             if (!success
-                || elementIndex >= elements.Length - 1
                 || element is BreakLayout)
             {
                 break;
             }
 
-            elementIndex++;
             if (element.Size.Height > expectedLineHeight)
             {
                 // restart line creating
                 expectedLineHeight = element.Size.Height;
                 lineSegments = area.CreateLineSegments(expectedLineHeight);
                 elementIndex = 0;
+                continue; // restart loop
             }
 
-            element = elements[elementIndex].CreateElementLayout(fieldVariables, services);
-        }
+            elementIndex++;
+        } while (elementIndex < elements.Length);
 
         LineLayout line = lineSegments.CreateLineLayout(area.YOffset, alignment, elements, paragraphTextStyle, services);
         return line;
@@ -213,6 +270,20 @@ internal static class LineLayoutBuilder
             : UpdateInfo.ReconstructRequired;
 
         return (ll, updateInfo);
+    }
+
+    private static (ModelId lastProcessedElement, ModelId characterId) GetLastProcessedElement(this LineLayout line)
+    {
+        if (line.Words.Length == 0) return (ModelId.None, ModelId.None);
+        ModelId elId = line.Words[^1].Id;
+
+        ModelId characterId = line.Words[^1] switch
+        {
+            TextLayout t => t.ToCharacter,
+            _ => ModelId.None
+        };
+
+        return (elId, characterId);
     }
 }
 

@@ -12,7 +12,7 @@ internal static class ElementRenderer
     {
         string text = layout switch
         {
-            TextLayout t => t.Text.Content,
+            TextLayout t => t.Text.GetContent(),
             SpaceLayout => renderOptions.RenderWhitespaceCharacters ? "·" : " ",
             FieldLayout f => f.Content,
             _ => ""

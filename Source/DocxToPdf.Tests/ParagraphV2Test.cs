@@ -1,4 +1,5 @@
 ﻿using Proxoft.DocxToPdf.Documents.Styles.Borders;
+using Proxoft.DocxToPdf.Layouts.Pages;
 using Proxoft.DocxToPdf.Tests.Assertions;
 using Proxoft.DocxToPdf.Tests.Tools;
 
@@ -26,6 +27,9 @@ public class ParagraphV2Test
         _executor.Convert("Paragraph", pages =>
         {
             pages.CountShouldBe(1);
+            pages[0].ShouldContainSingleParagraph()
+                .TextShouldStart("Lorem")
+                .TextShouldEnd(" versions of Lorem Ipsum.");
         });
     }
 
@@ -45,9 +49,25 @@ public class ParagraphV2Test
     {
         _executor.Convert("ParagraphSpacing", pages =>
         {
-            pages
-                .Should()
-                .NotBeEmpty();
+            pages.CountShouldBe(1);
+
+            PageLayout page = pages[0];
+
+            page.ShouldContainParagraph(0)
+                .TextShouldStart("Paragraph1")
+                .TextShouldEnd("18pt.");
+
+            page.ShouldContainParagraph(1)
+                .TextShouldStart("Paragraph2")
+                .TextShouldEnd("11.25pt");
+
+            page.ShouldContainParagraph(2)
+                .TextShouldStart("Paragraph3")
+                .TextShouldEnd("30pt;");
+
+            page.ShouldContainParagraph(3)
+                .TextShouldStart("Paragraph4")
+                .TextShouldEnd("50pt)");
         });
     }
 
@@ -103,6 +123,18 @@ public class ParagraphV2Test
             pages
                 .Should()
                 .NotBeEmpty();
+        });
+    }
+
+    [Fact]
+    public void ParagraphWithWordsLongerThanWidth()
+    {
+        _executor.Convert(nameof(ParagraphWithWordsLongerThanWidth), pages =>
+        {
+            pages.CountShouldBe(1);
+            pages[0].ShouldContainSingleParagraph()
+                .TextShouldStart("LoremIpsum")
+                .TextShouldEnd("VersionsOfLoremIpsum.");
         });
     }
 }

@@ -33,10 +33,7 @@ internal static class SectionLayoutBuilder
                 fieldVariables,
                 services);
 
-            if(column.IsEmpty() && processingInfo == ProcessingInfo.Done)
-            {
-                break;
-            }
+            if(column.IsEmpty() && processingInfo == ProcessingInfo.Done) break;
 
             lastColumnLayout = column;
             if (column.IsNotEmpty())

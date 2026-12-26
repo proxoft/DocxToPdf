@@ -320,7 +320,7 @@ public class SectionV2Test
         });
     }
 
-    [Fact(Skip = "Not implemented yet")]
+    [Fact]
     public void ColumnWithLongParagraph()
     {
         _executor.Convert(nameof(ColumnWithLongParagraph), pages => {
@@ -330,12 +330,21 @@ public class SectionV2Test
                 .ShouldContainSectionWithId(1);
 
             _ = section.ShouldContainColumn(0)
-                .ShouldContainParagraph()
+                .ShouldContainParagraph(0)
                 .TextShouldStart("Column1");
 
             _ = section.ShouldContainColumn(0)
-                .ShouldContainParagraph()
-                .TextShouldStart("Veee");
+                .ShouldContainParagraph(1)
+                .TextShouldStart("Veee")
+                .TextShouldEnd("Teeeeeeeeeext");
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(2)
+                .TextShouldBeEmpty();
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(3)
+                .TextShouldBeEmpty();
         });
     }
 }

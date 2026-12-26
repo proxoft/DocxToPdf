@@ -7,10 +7,9 @@ internal static class ParagraphAssert
 {
     public static ParagraphLayout TextShouldBeEmpty(this ParagraphLayout paragraph)
     {
-        foreach(LineLayout line in paragraph.Lines)
-        {
-            line.TextShouldBeEmpty();
-        }
+        paragraph.GetText()
+            .Should()
+            .BeEmpty();
 
         return paragraph;
     }
@@ -22,24 +21,20 @@ internal static class ParagraphAssert
 
     public static ParagraphLayout TextShouldStart(this ParagraphLayout paragraph, string text)
     {
-        paragraph.Lines
+        paragraph
+            .GetText()
             .Should()
-            .NotBeEmpty();
-
-        paragraph.Lines[0]
-            .TextShouldStart(text);
+            .StartWith(text);
 
         return paragraph;
     }
 
     public static ParagraphLayout TextShouldEnd(this ParagraphLayout paragraph, string text)
     {
-        paragraph.Lines
+        paragraph
+            .GetText()
             .Should()
-            .NotBeEmpty();
-
-        paragraph.Lines[^1]
-            .TextShouldEnd(text);
+            .EndWith(text);
 
         return paragraph;
     }
@@ -70,13 +65,18 @@ internal static class ParagraphAssert
 
 file static class Helpers
 {
+    public static string GetText(this ParagraphLayout paragraph) =>
+        paragraph.Lines
+        .Select(l => l.GetText())
+        .JoinToString();
+
     public static string GetText(this LineLayout line) =>
         string.Concat(line.Words.Select(w => w.GetText()));
 
     public static string GetText(this ElementLayout element) =>
         element switch
         {
-            TextLayout t => t.Text.Content,
+            TextLayout t => t.Text.GetContent(),
             SpaceLayout => " ",
             FieldLayout p => p.Content,
             _ => "",

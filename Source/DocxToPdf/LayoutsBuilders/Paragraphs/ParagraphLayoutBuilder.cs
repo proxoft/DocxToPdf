@@ -18,17 +18,26 @@ internal static class ParagraphLayoutBuilder
         FieldVariables fieldVariables,
         LayoutServices services)
     {
-        ModelId lastProcessed = previousLayout.LastProcessedElementIdOf(paragraph.Id);
+        (ModelId elementId, ModelId characterId) lastProcessed = previousLayout.LastProcessedElementIdOf2(paragraph.Id);
 
         FixedImageLayout[] fixedImageLayouts = paragraph.FixedDrawings.CreateFixedImageLayouts(availableArea, previousLayout.FixedImages);
-        Element[] unprocessed = [.. paragraph.Elements.SkipProcessed(lastProcessed, true)];
+        //Element[] unprocessed = [
+        //    ..paragraph
+        //    .Elements
+        //    .SkipProcessed(lastProcessed.elementId, true)
+        //];
         ParagraphLayoutingArea area = paragraph.CreateArea(availableArea);
 
-        (LineLayout[] lines, ProcessingInfo processingInfo) = unprocessed.CreateLineLayouts(area, fieldVariables, paragraph.Style, services);
-        if (lines.Length == 0)
-        {
-            return (ParagraphLayout.Empty, processingInfo);
-        }
+        (LineLayout[] lines, ProcessingInfo processingInfo) = paragraph.Elements
+            .CreateLineLayouts(
+                lastProcessed,
+                area,
+                fieldVariables,
+                paragraph.Style,
+                services
+            );
+
+        if (lines.Length == 0) return (ParagraphLayout.Empty, processingInfo);
 
         Rectangle bb = lines
             .CalculateBoundingBox(Rectangle.Empty)
@@ -85,6 +94,11 @@ internal static class ParagraphLayoutBuilder
 
 file static class ParagraphOperators
 {
+    public static (ModelId elementId, ModelId characterId) LastProcessedElementIdOf2(this ParagraphLayout paragraphLayout, ModelId ofParagraph) =>
+        paragraphLayout.ModelId == ofParagraph
+            ? paragraphLayout.Lines.LastProcessedElementId2()
+            : (ModelId.None, ModelId.None);
+
     public static ModelId LastProcessedElementIdOf(this ParagraphLayout paragraphLayout, ModelId ofParagraph) =>
         paragraphLayout.ModelId == ofParagraph
             ? paragraphLayout.Lines.LastProcessedElementId()

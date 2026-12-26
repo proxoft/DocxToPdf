@@ -29,7 +29,7 @@ internal static class TextExtensions
     public static Text CreateTextModel(this string text, TextStyle textStyle, ModelIdFactory idFactory)
     {
         Character[] content = [..text.Select(c => new Character(idFactory.NextCharId(), c, textStyle))];
-        return new Text(idFactory.NextWordId(), text, content, textStyle);
+        return new Text(idFactory.NextWordId(), content, content[0].Id, content[^1].Id, textStyle);
     }
 
     private static IEnumerable<string> SplitToWordsAndWhitechars(this string text)
