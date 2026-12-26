@@ -9,22 +9,12 @@ internal static class LineLayoutOperators
     public static bool ContainsUpdatableField(this LineLayout line) =>
         line.Words.Any(w => w is FieldLayout);
 
-    public static ModelId LastProcessedElementId(this LineLayout[] lines) =>
-        lines.Length == 0
-            ? ModelId.None
-            : lines.Last().LastProcessedElementId();
-
-    public static (ModelId elementId, ModelId characterId) LastProcessedElementId2(this LineLayout[] lines) =>
+    public static (ModelId elementId, ModelId characterId) LastProcessedElementAndCharacterId(this LineLayout[] lines) =>
         lines.Length == 0
             ? (ModelId.None, ModelId.None)
-            : lines.Last().LastProcessedElementId2();
+            : lines.Last().LastProcessedElementAndCharacterId();
 
-    private static ModelId LastProcessedElementId(this LineLayout lineLayout) =>
-        lineLayout.Words.Length == 0
-            ? ModelId.None
-            : lineLayout.Words.Last().ModelId;
-
-    private static (ModelId elementId, ModelId characterId) LastProcessedElementId2(this LineLayout lineLayout)
+    public static (ModelId elementId, ModelId characterId) LastProcessedElementAndCharacterId(this LineLayout lineLayout)
     {
         if (lineLayout.Words.Length == 0) return (ModelId.None, ModelId.None);
 

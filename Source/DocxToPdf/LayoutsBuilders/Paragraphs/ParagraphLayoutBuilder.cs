@@ -21,11 +21,6 @@ internal static class ParagraphLayoutBuilder
         (ModelId elementId, ModelId characterId) lastProcessed = previousLayout.LastProcessedElementIdOf2(paragraph.Id);
 
         FixedImageLayout[] fixedImageLayouts = paragraph.FixedDrawings.CreateFixedImageLayouts(availableArea, previousLayout.FixedImages);
-        //Element[] unprocessed = [
-        //    ..paragraph
-        //    .Elements
-        //    .SkipProcessed(lastProcessed.elementId, true)
-        //];
         ParagraphLayoutingArea area = paragraph.CreateArea(availableArea);
 
         (LineLayout[] lines, ProcessingInfo processingInfo) = paragraph.Elements
@@ -96,13 +91,8 @@ file static class ParagraphOperators
 {
     public static (ModelId elementId, ModelId characterId) LastProcessedElementIdOf2(this ParagraphLayout paragraphLayout, ModelId ofParagraph) =>
         paragraphLayout.ModelId == ofParagraph
-            ? paragraphLayout.Lines.LastProcessedElementId2()
+            ? paragraphLayout.Lines.LastProcessedElementAndCharacterId()
             : (ModelId.None, ModelId.None);
-
-    public static ModelId LastProcessedElementIdOf(this ParagraphLayout paragraphLayout, ModelId ofParagraph) =>
-        paragraphLayout.ModelId == ofParagraph
-            ? paragraphLayout.Lines.LastProcessedElementId()
-            : ModelId.None;
 
     public static ParagraphLayoutingArea CreateArea(this Paragraph paragraph, Size availableArea)
     {

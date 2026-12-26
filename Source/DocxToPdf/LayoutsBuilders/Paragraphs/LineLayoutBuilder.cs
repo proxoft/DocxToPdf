@@ -15,62 +15,62 @@ namespace Proxoft.DocxToPdf.LayoutsBuilders.Paragraphs;
 
 internal static class LineLayoutBuilder
 {
-    public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
-        this IEnumerable<Element> elements,
-        ParagraphLayoutingArea area,
-        FieldVariables fieldVariables,
-        ParagraphStyle style,
-        LayoutServices services)
-    {
-        Element[] unprocessed = [.. elements];
-        if (unprocessed.Length == 0)
-        {
-            LineLayout ll = style.TextStyle.CreateEmptyLine(0, LineDecoration.Last, services);
-            if (ll.BoundingBox.Height > area.AvailableSize.Height)
-            {
-                return ([], ProcessingInfo.IgnoreAndRequestDrawingArea);
-            }
-            return ([ll], ProcessingInfo.Done);
-        }
+    //public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
+    //    this IEnumerable<Element> elements,
+    //    ParagraphLayoutingArea area,
+    //    FieldVariables fieldVariables,
+    //    ParagraphStyle style,
+    //    LayoutServices services)
+    //{
+    //    Element[] unprocessed = [.. elements];
+    //    if (unprocessed.Length == 0)
+    //    {
+    //        LineLayout ll = style.TextStyle.CreateEmptyLine(0, LineDecoration.Last, services);
+    //        if (ll.BoundingBox.Height > area.AvailableSize.Height)
+    //        {
+    //            return ([], ProcessingInfo.IgnoreAndRequestDrawingArea);
+    //        }
+    //        return ([ll], ProcessingInfo.Done);
+    //    }
 
-        LineLayout[] lines = [];
+    //    LineLayout[] lines = [];
 
-        ParagraphLayoutingArea currentArea = area;
-        bool keepProcessing = unprocessed.Length > 0;
+    //    ParagraphLayoutingArea currentArea = area;
+    //    bool keepProcessing = unprocessed.Length > 0;
 
-        while (keepProcessing) {
-            LineLayout ll = unprocessed.CreateLine(
-                currentArea,
-                style.LineAlignment,
-                fieldVariables,
-                style.TextStyle,
-                services
-            );
+    //    while (keepProcessing) {
+    //        LineLayout ll = unprocessed.CreateLine(
+    //            currentArea,
+    //            style.LineAlignment,
+    //            fieldVariables,
+    //            style.TextStyle,
+    //            services
+    //        );
 
-            if (currentArea.AvailableSize.Height < ll.BoundingBox.Height)
-            {
-                break;
-            }
+    //        if (currentArea.AvailableSize.Height < ll.BoundingBox.Height)
+    //        {
+    //            break;
+    //        }
 
-            currentArea = currentArea.ProceedBy(ll.BoundingBox.Height);
-            lines = [.. lines, ll];
-            unprocessed = [.. unprocessed.SkipProcessed(ll.Words.LastOrDefault()?.Id ?? ModelId.None, true)];
+    //        currentArea = currentArea.ProceedBy(ll.BoundingBox.Height);
+    //        lines = [.. lines, ll];
+    //        unprocessed = [.. unprocessed.SkipProcessed(ll.Words.LastOrDefault()?.Id ?? ModelId.None, true)];
 
-            float lineSpaceAfterLine = style.ParagraphSpacing.LineSpacing.CalculateSpaceAfterLine(ll.BoundingBox.Height);
-            currentArea = currentArea.ProceedBy(lineSpaceAfterLine);
+    //        float lineSpaceAfterLine = style.ParagraphSpacing.LineSpacing.CalculateSpaceAfterLine(ll.BoundingBox.Height);
+    //        currentArea = currentArea.ProceedBy(lineSpaceAfterLine);
 
-            keepProcessing = currentArea.AvailableSize.Height > 0
-                && unprocessed.Length > 0
-                && ll.Decoration == LineDecoration.None;
-        }
+    //        keepProcessing = currentArea.AvailableSize.Height > 0
+    //            && unprocessed.Length > 0
+    //            && ll.Decoration == LineDecoration.None;
+    //    }
 
-        ProcessingInfo processingInfo = lines.Length == 0 ? ProcessingInfo.IgnoreAndRequestDrawingArea
-            : lines.Last().Decoration == LineDecoration.PageBreak ? ProcessingInfo.NewPageRequired
-            : unprocessed.Length > 0 ? ProcessingInfo.RequestDrawingArea
-            : ProcessingInfo.Done;
+    //    ProcessingInfo processingInfo = lines.Length == 0 ? ProcessingInfo.IgnoreAndRequestDrawingArea
+    //        : lines.Last().Decoration == LineDecoration.PageBreak ? ProcessingInfo.NewPageRequired
+    //        : unprocessed.Length > 0 ? ProcessingInfo.RequestDrawingArea
+    //        : ProcessingInfo.Done;
 
-        return (lines, processingInfo);
-    }
+    //    return (lines, processingInfo);
+    //}
 
     public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
         this IEnumerable<Element> elements,
@@ -167,15 +167,15 @@ internal static class LineLayoutBuilder
             }
         }
 
-        if (lines.LastProcessedElementId() != updatedLines.LastProcessedElementId())
+        (ModelId elementId, ModelId characterId) lastProcessed = updatedLines.LastProcessedElementAndCharacterId();
+        if (lines.LastProcessedElementAndCharacterId() != lastProcessed)
         {
-            ModelId lastProcesseId = updatedLines.LastProcessedElementId();
-            Element[] unprocessed = [.. paragraph.Elements.SkipProcessed(lastProcesseId, true)];
-            (LineLayout[] recreatedLines, ProcessingInfo _) = unprocessed.CreateLineLayouts(remainingArea, fieldVariables, paragraph.Style, services);
+            Element[] unprocessed = [.. paragraph.Elements.PrepareUnprocessed(lastProcessed)];
+            (LineLayout[] recreatedLines, ProcessingInfo _) = unprocessed.CreateLineLayouts(lastProcessed, remainingArea, fieldVariables, paragraph.Style, services);
             updatedLines = [.. updatedLines, .. recreatedLines];
         }
 
-        UpdateInfo updateInfo = lines.LastProcessedElementId() == updatedLines.LastProcessedElementId()
+        UpdateInfo updateInfo = lines.LastProcessedElementAndCharacterId() == updatedLines.LastProcessedElementAndCharacterId()
             ? UpdateInfo.Done
             : UpdateInfo.ReconstructRequired;
 
@@ -265,7 +265,7 @@ internal static class LineLayoutBuilder
         }
 
         LineLayout ll = lineSegments.CreateLineLayout(area.YOffset, alignment, allElements, paragraphTextStyle, services);
-        UpdateInfo updateInfo = line.Words.Last().Id == ll.Words.Last().Id
+        UpdateInfo updateInfo = line.LastProcessedElementAndCharacterId() == ll.LastProcessedElementAndCharacterId()
             ? UpdateInfo.Done
             : UpdateInfo.ReconstructRequired;
 
