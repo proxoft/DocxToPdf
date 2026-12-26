@@ -25,6 +25,8 @@
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
         <Version>0.2.0</Version>
+
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     </PropertyGroup>
 
     <ItemGroup>
