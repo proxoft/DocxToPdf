@@ -7,6 +7,7 @@ using Proxoft.DocxToPdf.Documents.Styles.Borders;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("TableTests")]
 public class TableV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(
@@ -359,6 +360,23 @@ public class TableV2Test
         _executor.Convert("TableAlignment", pages =>
         {
             pages.CountShouldBe(1);
+        });
+    }
+
+    [Fact]
+    public void TextLongerThanCellWidth()
+    {
+        _executor.Convert(nameof(TextLongerThanCellWidth), pages =>
+        {
+            pages.CountShouldBe(1);
+            TableLayout table = pages[0]
+                .PageShouldContainSingleTable();
+
+            table
+                .Cells[0]
+                .ShouldContainParagraphOnPosition(0)
+                .ShouldHaveLinesCount(2)
+                .TextShouldBe("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
         });
     }
 }

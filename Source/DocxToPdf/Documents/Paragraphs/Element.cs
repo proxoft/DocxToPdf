@@ -2,4 +2,4 @@
 
 namespace Proxoft.DocxToPdf.Documents.Paragraphs;
 
-internal abstract record Element(ModelId Id, TextStyle TextStyle): Model(Id);
+internal abstract record Element(ModelId Id, TextStyle TextStyle) : Model(Id);

@@ -37,17 +37,23 @@ internal sealed class ModelIdFactory
 {
     private readonly ModelIdContainer _ignored = new("ign");
 
+    private readonly ModelIdContainer _page = new("pg");
+
     private readonly ModelIdContainer _section = new("sct");
     private readonly ModelIdContainer _header = new("hdr");
     private readonly ModelIdContainer _footer = new("ftr");
     
     private readonly ModelIdContainer _paragraph = new("par");
     private readonly ModelIdContainer _word = new("wrd");
+    private readonly ModelIdContainer _char = new("chr");
     private readonly ModelIdContainer _drawing = new("drw");
 
     private readonly ModelIdContainer _table = new("tbl");
     //private readonly ModelIdContainer _row = new("row");
     private readonly ModelIdContainer _cell = new("cel");
+
+    public ModelId NextPage() =>
+        _page.Next();
 
     public ModelId NextIgnoredId() =>
         _ignored.Next();
@@ -66,6 +72,9 @@ internal sealed class ModelIdFactory
 
     public ModelId NextWordId() =>
         _word.Next();
+
+    public ModelId NextCharId() =>
+        _char.Next();
 
     public ModelId NextDrawingId() =>
         _drawing.Next();

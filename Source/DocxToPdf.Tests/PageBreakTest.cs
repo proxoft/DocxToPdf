@@ -1,5 +1,6 @@
 ﻿namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("PageBreakTests")]
 public class PageBreakTest : TestBase
 {
     public PageBreakTest() : base("PageBreaks")

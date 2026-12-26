@@ -1,11 +1,8 @@
 ﻿namespace Proxoft.DocxToPdf.Tests;
 
-public class PageNumberTest : TestBase
+[Collection("PageNumberTests")]
+public class PageNumberTest() : TestBase("PageNumbers")
 {
-    public PageNumberTest() : base("PageNumbers")
-    {
-    }
-
     [Fact]
     public void PageNumber()
     {

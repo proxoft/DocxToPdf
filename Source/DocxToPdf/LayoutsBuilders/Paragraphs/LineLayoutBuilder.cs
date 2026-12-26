@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Xml.Linq;
-using DocumentFormat.OpenXml.Office2016.Drawing.Command;
 using Proxoft.DocxToPdf.Documents;
 using Proxoft.DocxToPdf.Documents.Common;
 using Proxoft.DocxToPdf.Documents.Paragraphs;
@@ -18,12 +17,13 @@ internal static class LineLayoutBuilder
 {
     public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
         this IEnumerable<Element> elements,
+        (ModelId elementId, ModelId characterId) lastProcessed,
         ParagraphLayoutingArea area,
         FieldVariables fieldVariables,
         ParagraphStyle style,
         LayoutServices services)
     {
-        Element[] unprocessed = [.. elements];
+        Element[] unprocessed = [.. elements.PrepareUnprocessed(lastProcessed)];
         if (unprocessed.Length == 0)
         {
             LineLayout ll = style.TextStyle.CreateEmptyLine(0, LineDecoration.Last, services);
@@ -36,31 +36,35 @@ internal static class LineLayoutBuilder
 
         LineLayout[] lines = [];
 
-        ParagraphLayoutingArea currentArea = area;
+        ParagraphLayoutingArea paragraphLayoutingArea = area;
         bool keepProcessing = unprocessed.Length > 0;
 
-        while (keepProcessing) {
+        while (keepProcessing)
+        {
             LineLayout ll = unprocessed.CreateLine(
-                currentArea,
+                paragraphLayoutingArea,
                 style.LineAlignment,
                 fieldVariables,
                 style.TextStyle,
                 services
             );
 
-            if (currentArea.AvailableSize.Height < ll.BoundingBox.Height)
+            if (paragraphLayoutingArea.AvailableSize.Height < ll.BoundingBox.Height)
             {
                 break;
             }
 
-            currentArea = currentArea.ProceedBy(ll.BoundingBox.Height);
+            paragraphLayoutingArea = paragraphLayoutingArea.ProceedBy(ll.BoundingBox.Height);
             lines = [.. lines, ll];
-            unprocessed = [.. unprocessed.SkipProcessed(ll.Words.LastOrDefault()?.Id ?? ModelId.None, true)];
+
+            unprocessed = [.. unprocessed
+                .PrepareUnprocessed(ll.GetLastProcessedElement())
+            ];
 
             float lineSpaceAfterLine = style.ParagraphSpacing.LineSpacing.CalculateSpaceAfterLine(ll.BoundingBox.Height);
-            currentArea = currentArea.ProceedBy(lineSpaceAfterLine);
+            paragraphLayoutingArea = paragraphLayoutingArea.ProceedBy(lineSpaceAfterLine);
 
-            keepProcessing = currentArea.AvailableSize.Height > 0
+            keepProcessing = paragraphLayoutingArea.AvailableSize.Height > 0
                 && unprocessed.Length > 0
                 && ll.Decoration == LineDecoration.None;
         }
@@ -106,15 +110,15 @@ internal static class LineLayoutBuilder
             }
         }
 
-        if (lines.LastProcessedElementId() != updatedLines.LastProcessedElementId())
+        (ModelId elementId, ModelId characterId) lastProcessed = updatedLines.LastProcessedElementAndCharacterId();
+        if (lines.LastProcessedElementAndCharacterId() != lastProcessed)
         {
-            ModelId lastProcesseId = updatedLines.LastProcessedElementId();
-            Element[] unprocessed = [.. paragraph.Elements.SkipProcessed(lastProcesseId, true)];
-            (LineLayout[] recreatedLines, ProcessingInfo _) = unprocessed.CreateLineLayouts(remainingArea, fieldVariables, paragraph.Style, services);
+            Element[] unprocessed = [.. paragraph.Elements.PrepareUnprocessed(lastProcessed)];
+            (LineLayout[] recreatedLines, ProcessingInfo _) = unprocessed.CreateLineLayouts(lastProcessed, remainingArea, fieldVariables, paragraph.Style, services);
             updatedLines = [.. updatedLines, .. recreatedLines];
         }
 
-        UpdateInfo updateInfo = lines.LastProcessedElementId() == updatedLines.LastProcessedElementId()
+        UpdateInfo updateInfo = lines.LastProcessedElementAndCharacterId() == updatedLines.LastProcessedElementAndCharacterId()
             ? UpdateInfo.Done
             : UpdateInfo.ReconstructRequired;
 
@@ -130,33 +134,30 @@ internal static class LineLayoutBuilder
         LayoutServices services)
     {
         int elementIndex = 0;
-        ElementLayout element = elements[elementIndex].CreateElementLayout(fieldVariables, services);
 
-        float expectedLineHeight = element.Size.Height;
+        float expectedLineHeight = elements[elementIndex].CalculateHeight(fieldVariables, services);
         LineSegment[] lineSegments = area.CreateLineSegments(expectedLineHeight);
-
-        while (true)
+        do
         {
+            ElementLayout element = elements[elementIndex].CreateElementLayout(fieldVariables, area.AvailableSize.Width, services);
             (lineSegments, bool success) = lineSegments.TryAdd(element);
-
             if (!success
-                || elementIndex >= elements.Length - 1
                 || element is BreakLayout)
             {
                 break;
             }
 
-            elementIndex++;
             if (element.Size.Height > expectedLineHeight)
             {
                 // restart line creating
                 expectedLineHeight = element.Size.Height;
                 lineSegments = area.CreateLineSegments(expectedLineHeight);
                 elementIndex = 0;
+                continue; // restart loop
             }
 
-            element = elements[elementIndex].CreateElementLayout(fieldVariables, services);
-        }
+            elementIndex++;
+        } while (elementIndex < elements.Length);
 
         LineLayout line = lineSegments.CreateLineLayout(area.YOffset, alignment, elements, paragraphTextStyle, services);
         return line;
@@ -207,11 +208,25 @@ internal static class LineLayoutBuilder
         }
 
         LineLayout ll = lineSegments.CreateLineLayout(area.YOffset, alignment, allElements, paragraphTextStyle, services);
-        UpdateInfo updateInfo = line.Words.Last().Id == ll.Words.Last().Id
+        UpdateInfo updateInfo = line.LastProcessedElementAndCharacterId() == ll.LastProcessedElementAndCharacterId()
             ? UpdateInfo.Done
             : UpdateInfo.ReconstructRequired;
 
         return (ll, updateInfo);
+    }
+
+    private static (ModelId lastProcessedElement, ModelId characterId) GetLastProcessedElement(this LineLayout line)
+    {
+        if (line.Words.Length == 0) return (ModelId.None, ModelId.None);
+        ModelId elId = line.Words[^1].Id;
+
+        ModelId characterId = line.Words[^1] switch
+        {
+            TextLayout t => t.ToCharacter,
+            _ => ModelId.None
+        };
+
+        return (elId, characterId);
     }
 }
 
@@ -441,7 +456,7 @@ file static class ElementLayoutOperators
         if (elementLayouts.Length == 0) return LineDecoration.None;
         if (elementLayouts.Last() is BreakLayout pb && pb.BreakType == BreakType.Page) return LineDecoration.PageBreak;
         if (elementLayouts.Last() is BreakLayout cb && cb.BreakType == BreakType.Column) return LineDecoration.ColumnBreak;
-        if (elementLayouts.Last().Id == allElements.Last().Id) return LineDecoration.Last;
+        if (elementLayouts.Last().LastProcessedElementAndCharacterId() == allElements.LastElementAndCharacterId()) return LineDecoration.Last;
         return LineDecoration.None;
     }
 
@@ -470,7 +485,7 @@ file static class ElementLayoutOperators
             ..elements.Select(e => e.UpdateBoudingBox(height, lineBaselineOffset))
         ];
 
-        ElementLayout specialChar = textStyle.CreateLineCharacter(lineDecoration, services)
+        FormattingMarksLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services)
             .Offset(new Position(boundingBox.Right, 0));
 
         return new LineLayout(justifiedElements, lineDecoration, boundingBox.MoveYBy(yPosition), Borders.None, specialChar);
@@ -484,27 +499,52 @@ file static class ElementLayoutOperators
 
     public static bool IsSpace(this ElementLayout element) =>
         element is SpaceLayout;
+
+    private static (ModelId elementId, ModelId characterId) LastElementAndCharacterId(this IEnumerable<Element> elements)
+    {
+        Element? element = elements
+            .LastOrDefault();
+        return element.ElementAndCharacterId();
+    }
+
+    private static (ModelId elementId, ModelId characterId) ElementAndCharacterId(this Element? element)
+    {
+        if (element is null) return (ModelId.None, ModelId.None);
+
+        ModelId elementId = element.Id;
+        ModelId characterId = element is Text t
+            ? t.OriginalContent.Last().Id
+            : ModelId.None;
+
+        return (elementId, characterId);
+    }
 }
 
 file static class TextStyleExtensions
 {
-    public static ElementLayout CreateLineCharacter(
+    public static FormattingMarksLayout CreateLineDecoration(
        this TextStyle textStyle,
        LineDecoration lineDecoration,
-       LayoutServices services) =>
-       lineDecoration switch
-       {
-           LineDecoration.Last => new Text(ModelId.None, "¶", textStyle).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.PageBreak => new Text(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
-           LineDecoration.ColumnBreak => new Text(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)).CreateElementLayout(FieldVariables.None, services),
-           _ => new EmptyLayout(ModelId.None, Rectangle.Empty, textStyle),
-       };
+       LayoutServices services)
+    {
+        if (lineDecoration == LineDecoration.None) return FormattingMarksLayout.None;
+
+        FormattingMarks fm = lineDecoration switch
+        {
+            LineDecoration.Last => new FormattingMarks(ModelId.None, "¶", textStyle), // .CreateElementLayout(FieldVariables.None, services),
+            LineDecoration.PageBreak => new FormattingMarks(ModelId.None, "····Page Break····¶", textStyle.ResizeFont(-3)), // .CreateElementLayout(FieldVariables.None, services),
+            LineDecoration.ColumnBreak => new FormattingMarks(ModelId.None, "····Column Break····¶", textStyle.ResizeFont(-3)), // .CreateElementLayout(FieldVariables.None, services),
+            _ => new FormattingMarks(ModelId.None, $"····{lineDecoration}····", textStyle)
+        };
+
+        return fm.CreateFormattingMarksLayout(services);
+    }
 
     public static LineLayout CreateEmptyLine(this TextStyle textStyle, float YPosition, LineDecoration lineDecoration, LayoutServices services)
     {
         float defaultLineHeight = services.CalculateLineHeight(textStyle);
         Rectangle bb = new(new Position(0, YPosition), new Size(0, defaultLineHeight));
-        ElementLayout specialChar = textStyle.CreateLineCharacter(lineDecoration, services);
+        FormattingMarksLayout specialChar = textStyle.CreateLineDecoration(lineDecoration, services);
         return new LineLayout([], lineDecoration, bb, Borders.None, specialChar);
     }
 }

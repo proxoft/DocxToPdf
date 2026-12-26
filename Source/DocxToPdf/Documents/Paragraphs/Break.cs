@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
-using Proxoft.DocxToPdf.Documents.Styles.Texts;
+﻿using Proxoft.DocxToPdf.Documents.Styles.Texts;
 
 namespace Proxoft.DocxToPdf.Documents.Paragraphs;
 

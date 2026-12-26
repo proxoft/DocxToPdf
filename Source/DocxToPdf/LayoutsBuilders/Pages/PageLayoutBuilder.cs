@@ -19,10 +19,7 @@ internal static class PageLayoutBuilder
         LayoutServices services)
     {
         Section[] unprocessed = sections.Unprocessed(previousPage);
-        if(unprocessed.Length == 0)
-        {
-            return (PageLayout.None, ProcessingInfo.Done);
-        }
+        if(unprocessed.Length == 0) return (PageLayout.None, ProcessingInfo.Done);
 
         // Rectangle pageContentRegion = unprocessed[0].CalculatePageDrawingArea();
         (Rectangle boundingBox, Orientation orientation) = unprocessed[0].GetPageProperties();

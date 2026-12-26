@@ -65,6 +65,19 @@ internal static class PageAssertions
             .ShouldContainParagraph();
     }
 
+    public static ParagraphLayout ShouldContainParagraph(this PageLayout page, int paragraphIndex)
+    {
+        page.PageContent
+            .Sections
+            .Should()
+            .NotBeEmpty();
+
+        return page.PageContent
+            .Sections[0]
+            .ShouldContainColumn(0)
+            .ShouldContainParagraph(paragraphIndex);
+    }
+
     public static HeaderLayout ShouldHaveHeader(this PageLayout page) =>
         page.PageContent.Header;
 

@@ -1,5 +1,6 @@
 ﻿namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("TableTests")]
 public class TableTest : TestBase
 {
     public TableTest() : base("Tables")

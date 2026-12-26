@@ -6,6 +6,7 @@ using Proxoft.DocxToPdf.Tests.Tools;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("SectionTests")]
 public class SectionV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(
@@ -317,6 +318,34 @@ public class SectionV2Test
             _ = section.ShouldContainColumn(2)
                 .ShouldContainParagraph()
                 .TextShouldEnd("Aliquam");
+        });
+    }
+
+    [Fact]
+    public void ColumnWithLongParagraph()
+    {
+        _executor.Convert(nameof(ColumnWithLongParagraph), pages => {
+            pages.CountShouldBe(1);
+
+            SectionLayout section = pages[0]
+                .ShouldContainSectionWithId(1);
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(0)
+                .TextShouldStart("Column1");
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(1)
+                .TextShouldStart("Veee")
+                .TextShouldEnd("Teeeeeeeeeext");
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(2)
+                .TextShouldBeEmpty();
+
+            _ = section.ShouldContainColumn(0)
+                .ShouldContainParagraph(3)
+                .TextShouldBeEmpty();
         });
     }
 }

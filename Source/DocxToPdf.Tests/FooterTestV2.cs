@@ -3,6 +3,7 @@ using Proxoft.DocxToPdf.Tests.Tools;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("FooterTests")]
 public class FooterTestV2
 {
     private readonly DocxToPdfExecutor _executor = new(

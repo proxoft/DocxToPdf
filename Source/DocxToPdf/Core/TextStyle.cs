@@ -4,23 +4,6 @@ namespace Proxoft.DocxToPdf.Core;
 
 internal class TextStyle(Font font, Color brush, Color background)
 {
-    private static readonly object _lock = new();
-
-    private static readonly Graphics _graphics;
-    private static readonly StringFormat _stringFormat;
-
-    static TextStyle()
-    {
-        Bitmap b = new(1, 1);
-        _graphics = Graphics.FromImage(b);
-        _graphics.PageUnit = GraphicsUnit.Point;
-
-        _stringFormat = StringFormat.GenericTypographic;
-        _stringFormat.Alignment = StringAlignment.Center;
-        _stringFormat.Trimming = StringTrimming.None;
-        _stringFormat.FormatFlags = StringFormatFlags.MeasureTrailingSpaces;
-    }
-
     public Font Font { get; } = font;
     public Color Brush { get; } = brush;
     public Color Background { get; } = background;
@@ -29,20 +12,14 @@ internal class TextStyle(Font font, Color brush, Color background)
     {
         get
         {
-            var ca = this.Font.SizeInPoints * (double)this.Font.FontFamily.GetCellAscent(this.Font.Style) / this.Font.FontFamily.GetEmHeight(this.Font.Style);
+            double ca = this.Font.SizeInPoints * (double)this.Font.FontFamily.GetCellAscent(this.Font.Style) / this.Font.FontFamily.GetEmHeight(this.Font.Style);
             return ca;
         }
     }
 
     public Size MeasureText(string text)
     {
-        SizeF sizeF;
-        lock (_lock)
-        {
-            // graphics MeasureString is not thread safe
-            sizeF = _graphics.MeasureString(text, this.Font, PointF.Empty, _stringFormat);
-        }
-
+        SizeF sizeF = GraphicsService.MeasureString(text, this.Font);
         return new Size(sizeF.Width, sizeF.Height);
     }
 

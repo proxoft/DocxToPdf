@@ -1,4 +1,5 @@
-﻿using Proxoft.DocxToPdf.Documents.Common;
+﻿using System.Threading;
+using Proxoft.DocxToPdf.Documents.Common;
 using Proxoft.DocxToPdf.Documents.Paragraphs;
 using Proxoft.DocxToPdf.Documents.Paragraphs.Drawings;
 using Proxoft.DocxToPdf.Documents.Paragraphs.Fields;
@@ -20,7 +21,7 @@ internal class LayoutServices
 
         (Size boundingBox, float baseLineOffset) = element switch
         {
-            Text t => XUnitCalculator.CalculateBoundingBox(t.Content, element.TextStyle),
+            Text t => XUnitCalculator.CalculateBoundingBox(t.GetContent(), element.TextStyle),
             Space => XUnitCalculator.CalculateBoundingBox(" ", element.TextStyle),
             Tab => XUnitCalculator.CalculateBoundingBox('\t'.ToString(), element.TextStyle),
             PageNumberField => XUnitCalculator.CalculateBoundingBox(fieldVariables.CurrentPage.ToString(), element.TextStyle),
@@ -29,6 +30,11 @@ internal class LayoutServices
         };
 
         return (boundingBox, baseLineOffset);
+    }
+
+    public (Size boundingBox, float baseLineOffset) CalculateBoundingSizeAndBaseline(FormattingMarks formattingMarks)
+    {
+        return XUnitCalculator.CalculateBoundingBox(formattingMarks.Content, formattingMarks.TextStyle);
     }
 
     public float CalculateLineHeight(TextStyle textStyle)
@@ -40,25 +46,10 @@ internal class LayoutServices
 
 file static class XUnitCalculator
 {
-    private static readonly D.Graphics _graphics;
-    private static readonly D.StringFormat _stringFormat;
-
-    static XUnitCalculator()
-    {
-        D.Bitmap b = new(1, 1);
-        _graphics = D.Graphics.FromImage(b);
-        _graphics.PageUnit = D.GraphicsUnit.Point;
-
-        _stringFormat = D.StringFormat.GenericTypographic;
-        _stringFormat.Alignment = D.StringAlignment.Center;
-        _stringFormat.Trimming = D.StringTrimming.None;
-        _stringFormat.FormatFlags = D.StringFormatFlags.MeasureTrailingSpaces;
-    }
-
     public static (Size boundingBox, float baseLineOffset) CalculateBoundingBox(string text, TextStyle textStyle)
     {
         D.Font font = new(textStyle.FontFamily, textStyle.FontSize, D.FontStyle.Regular);
-        D.SizeF sizeF = _graphics.MeasureString(text, font, D.PointF.Empty, _stringFormat);
+        D.SizeF sizeF = GraphicsService.MeasureString(text, font);
 
         float cellAscent = font.SizeInPoints * font.FontFamily.GetCellAscent(font.Style) / font.FontFamily.GetEmHeight(font.Style);
         return (new Size(sizeF.Width, sizeF.Height), sizeF.Height - cellAscent);

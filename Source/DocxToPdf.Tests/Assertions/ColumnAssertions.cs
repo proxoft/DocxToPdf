@@ -33,6 +33,18 @@ internal static class ColumnAssertions
         return (ParagraphLayout)sectionColumn.ParagraphsOrTables[0];
     }
 
+    public static ParagraphLayout ShouldContainParagraph(this ColumnLayout sectionColumn, int paragraphIndex)
+    {
+        sectionColumn.ParagraphsOrTables
+            .OfType<ParagraphLayout>()
+            .Should()
+            .HaveCountGreaterThan(paragraphIndex);
+
+        return sectionColumn.ParagraphsOrTables
+            .OfType<ParagraphLayout>()
+            .ElementAt(paragraphIndex);
+    }
+
     public static ParagraphLayout ShouldContainParagraphAtIndex(this ColumnLayout sectionColumn, int order)
     {
         sectionColumn.ParagraphsOrTables

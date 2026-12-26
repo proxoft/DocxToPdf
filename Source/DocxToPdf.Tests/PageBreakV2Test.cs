@@ -6,6 +6,7 @@ using Proxoft.DocxToPdf.Tests.Assertions;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("PageBreakTests")]
 public class PageBreakV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(
