@@ -362,4 +362,13 @@ public class TableV2Test
             pages.CountShouldBe(1);
         });
     }
+
+    [Fact]
+    public void TextLongerThanCellWidth()
+    {
+        _executor.Convert(nameof(TextLongerThanCellWidth), pages =>
+        {
+            pages.CountShouldBe(1);
+        });
+    }
 }
