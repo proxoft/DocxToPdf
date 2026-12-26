@@ -15,63 +15,6 @@ namespace Proxoft.DocxToPdf.LayoutsBuilders.Paragraphs;
 
 internal static class LineLayoutBuilder
 {
-    //public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
-    //    this IEnumerable<Element> elements,
-    //    ParagraphLayoutingArea area,
-    //    FieldVariables fieldVariables,
-    //    ParagraphStyle style,
-    //    LayoutServices services)
-    //{
-    //    Element[] unprocessed = [.. elements];
-    //    if (unprocessed.Length == 0)
-    //    {
-    //        LineLayout ll = style.TextStyle.CreateEmptyLine(0, LineDecoration.Last, services);
-    //        if (ll.BoundingBox.Height > area.AvailableSize.Height)
-    //        {
-    //            return ([], ProcessingInfo.IgnoreAndRequestDrawingArea);
-    //        }
-    //        return ([ll], ProcessingInfo.Done);
-    //    }
-
-    //    LineLayout[] lines = [];
-
-    //    ParagraphLayoutingArea currentArea = area;
-    //    bool keepProcessing = unprocessed.Length > 0;
-
-    //    while (keepProcessing) {
-    //        LineLayout ll = unprocessed.CreateLine(
-    //            currentArea,
-    //            style.LineAlignment,
-    //            fieldVariables,
-    //            style.TextStyle,
-    //            services
-    //        );
-
-    //        if (currentArea.AvailableSize.Height < ll.BoundingBox.Height)
-    //        {
-    //            break;
-    //        }
-
-    //        currentArea = currentArea.ProceedBy(ll.BoundingBox.Height);
-    //        lines = [.. lines, ll];
-    //        unprocessed = [.. unprocessed.SkipProcessed(ll.Words.LastOrDefault()?.Id ?? ModelId.None, true)];
-
-    //        float lineSpaceAfterLine = style.ParagraphSpacing.LineSpacing.CalculateSpaceAfterLine(ll.BoundingBox.Height);
-    //        currentArea = currentArea.ProceedBy(lineSpaceAfterLine);
-
-    //        keepProcessing = currentArea.AvailableSize.Height > 0
-    //            && unprocessed.Length > 0
-    //            && ll.Decoration == LineDecoration.None;
-    //    }
-
-    //    ProcessingInfo processingInfo = lines.Length == 0 ? ProcessingInfo.IgnoreAndRequestDrawingArea
-    //        : lines.Last().Decoration == LineDecoration.PageBreak ? ProcessingInfo.NewPageRequired
-    //        : unprocessed.Length > 0 ? ProcessingInfo.RequestDrawingArea
-    //        : ProcessingInfo.Done;
-
-    //    return (lines, processingInfo);
-    //}
-
     public static (LineLayout[] lines, ProcessingInfo processingInfo) CreateLineLayouts(
         this IEnumerable<Element> elements,
         (ModelId elementId, ModelId characterId) lastProcessed,

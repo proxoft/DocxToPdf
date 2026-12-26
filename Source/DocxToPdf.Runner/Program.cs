@@ -51,7 +51,6 @@ namespace Proxoft.DocxToPdf.Runner
         private static void ExecuteConvert(string docxFilePath, string pdfOutputFilePath)
         {
             using FileStream docxStream = File.Open(docxFilePath, FileMode.Open, FileAccess.Read);
-            // PdfGenerator pdfGenerator = new();
 
             PdfGeneratorV2 pdfGenerator = new();
             byte[] pdf = pdfGenerator.CreatePdf(docxStream, NullLogger<PdfGenerator>.Instance);

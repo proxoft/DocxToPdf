@@ -46,23 +46,6 @@ internal class LayoutServices
 
 file static class XUnitCalculator
 {
-    //private static readonly Lock _lock = new();
-
-    //private static readonly D.Graphics _graphics;
-    //private static readonly D.StringFormat _stringFormat;
-
-    //static XUnitCalculator()
-    //{
-    //    D.Bitmap b = new(1, 1);
-    //    _graphics = D.Graphics.FromImage(b);
-    //    _graphics.PageUnit = D.GraphicsUnit.Point;
-
-    //    _stringFormat = D.StringFormat.GenericTypographic;
-    //    _stringFormat.Alignment = D.StringAlignment.Center;
-    //    _stringFormat.Trimming = D.StringTrimming.None;
-    //    _stringFormat.FormatFlags = D.StringFormatFlags.MeasureTrailingSpaces;
-    //}
-
     public static (Size boundingBox, float baseLineOffset) CalculateBoundingBox(string text, TextStyle textStyle)
     {
         D.Font font = new(textStyle.FontFamily, textStyle.FontSize, D.FontStyle.Regular);
