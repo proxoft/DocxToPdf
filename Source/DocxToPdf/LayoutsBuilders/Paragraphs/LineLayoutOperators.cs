@@ -17,12 +17,16 @@ internal static class LineLayoutOperators
     public static (ModelId elementId, ModelId characterId) LastProcessedElementAndCharacterId(this LineLayout lineLayout)
     {
         if (lineLayout.Words.Length == 0) return (ModelId.None, ModelId.None);
+        return lineLayout.Words.Last().LastProcessedElementAndCharacterId();
+    }
 
-        ElementLayout el = lineLayout.Words.Last();
-        (ModelId elementId, ModelId characterId) x = el is TextLayout tl
-            ? (tl.ModelId, tl.ToCharacter)
-            : (el.ModelId, ModelId.None);
+    public static (ModelId elementId, ModelId characterId) LastProcessedElementAndCharacterId(this ElementLayout element)
+    {
+        ModelId elementId = element.Id;
+        ModelId characterId = element is TextLayout tl
+            ? tl.ToCharacter
+            : ModelId.None;
 
-        return x;
+        return (elementId, characterId);
     }
 }

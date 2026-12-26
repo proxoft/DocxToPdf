@@ -456,7 +456,7 @@ file static class ElementLayoutOperators
         if (elementLayouts.Length == 0) return LineDecoration.None;
         if (elementLayouts.Last() is BreakLayout pb && pb.BreakType == BreakType.Page) return LineDecoration.PageBreak;
         if (elementLayouts.Last() is BreakLayout cb && cb.BreakType == BreakType.Column) return LineDecoration.ColumnBreak;
-        if (elementLayouts.Last().Id == allElements.Last().Id) return LineDecoration.Last;
+        if (elementLayouts.Last().LastProcessedElementAndCharacterId() == allElements.LastElementAndCharacterId()) return LineDecoration.Last;
         return LineDecoration.None;
     }
 
@@ -499,6 +499,25 @@ file static class ElementLayoutOperators
 
     public static bool IsSpace(this ElementLayout element) =>
         element is SpaceLayout;
+
+    private static (ModelId elementId, ModelId characterId) LastElementAndCharacterId(this IEnumerable<Element> elements)
+    {
+        Element? element = elements
+            .LastOrDefault();
+        return element.ElementAndCharacterId();
+    }
+
+    private static (ModelId elementId, ModelId characterId) ElementAndCharacterId(this Element? element)
+    {
+        if (element is null) return (ModelId.None, ModelId.None);
+
+        ModelId elementId = element.Id;
+        ModelId characterId = element is Text t
+            ? t.OriginalContent.Last().Id
+            : ModelId.None;
+
+        return (elementId, characterId);
+    }
 }
 
 file static class TextStyleExtensions

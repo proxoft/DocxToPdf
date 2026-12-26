@@ -369,6 +369,14 @@ public class TableV2Test
         _executor.Convert(nameof(TextLongerThanCellWidth), pages =>
         {
             pages.CountShouldBe(1);
+            TableLayout table = pages[0]
+                .PageShouldContainSingleTable();
+
+            table
+                .Cells[0]
+                .ShouldContainParagraphOnPosition(0)
+                .ShouldHaveLinesCount(2)
+                .TextShouldBe("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr");
         });
     }
 }
