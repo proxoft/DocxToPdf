@@ -4,6 +4,7 @@ using Proxoft.DocxToPdf.Tests.Tools;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("ImageTests")]
 public class ImagesV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(

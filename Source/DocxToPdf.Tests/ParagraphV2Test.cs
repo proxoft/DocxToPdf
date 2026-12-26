@@ -5,6 +5,7 @@ using Proxoft.DocxToPdf.Tests.Tools;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("ParagraphTests")]
 public class ParagraphV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(

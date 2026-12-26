@@ -1,5 +1,6 @@
 ﻿namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("FooterTests")]
 public class FooterTest : TestBase
 {
     public FooterTest() : base("Footers")

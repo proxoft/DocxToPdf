@@ -5,6 +5,7 @@ using Proxoft.DocxToPdf.Tests.Assertions;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("PageNumberTests")]
 public class PageNumberV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(

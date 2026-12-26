@@ -7,6 +7,7 @@ using Proxoft.DocxToPdf.Documents.Styles.Borders;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("TableTests")]
 public class TableV2Test
 {
     private readonly DocxToPdfExecutor _executor = new(

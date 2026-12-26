@@ -1,5 +1,6 @@
 ﻿namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("HeaderTests")]
 public class HeaderTest : TestBase
 {
     public HeaderTest() : base("Headers")

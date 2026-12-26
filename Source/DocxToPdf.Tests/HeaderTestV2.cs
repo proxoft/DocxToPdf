@@ -3,6 +3,7 @@ using Proxoft.DocxToPdf.Tests.Tools;
 
 namespace Proxoft.DocxToPdf.Tests;
 
+[Collection("HeaderTests")]
 public class HeaderTestV2
 {
     private readonly DocxToPdfExecutor _executor = new(
